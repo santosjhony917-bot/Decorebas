@@ -2,9 +2,11 @@ import { MadeWithDyad } from "@/components/made-with-dyad";
 import { DecorebaForm } from "@/components/DecorebaForm";
 import { DecorebaList } from "@/components/DecorebaList";
 import { useDecorebas } from "@/hooks/useDecorebas";
-import { Loader2 } from "lucide-react";
+import { useNotifications } from "@/hooks/useNotifications";
+import { Loader2, Bell } from "lucide-react";
 import * as React from "react";
 import { showError } from "@/utils/toast";
+import { Button } from "@/components/ui/button";
 
 const Index = () => {
   const { 
@@ -15,13 +17,24 @@ const Index = () => {
     getDecorebasForReview, 
     getUpcomingDecorebas 
   } = useDecorebas();
+  
+  const { permission, requestPermission, sendNotification } = useNotifications();
 
   // Lógica de Notificação Visual/Toast
   React.useEffect(() => {
     if (isLoaded && getDecorebasForReview.length > 0) {
-      showError(`Você tem ${getDecorebasForReview.length} decoreba(s) pendente(s) para revisão!`);
+      const count = getDecorebasForReview.length;
+      const message = `Você tem ${count} decoreba(s) pendente(s) para revisão!`;
+      
+      // 1. Notificação Toast (dentro do app)
+      showError(message);
+
+      // 2. Notificação do Navegador (se permitido)
+      if (permission === 'granted') {
+        sendNotification("Hora de Revisar!", message);
+      }
     }
-  }, [isLoaded, getDecorebasForReview.length]);
+  }, [isLoaded, getDecorebasForReview.length, permission, sendNotification]);
 
 
   if (!isLoaded) {
@@ -41,6 +54,18 @@ const Index = () => {
         <p className="text-center text-muted-foreground mt-2">
           Seu sistema de repetição espaçada para memorização.
         </p>
+        
+        {permission !== 'granted' && (
+          <div className="mt-4 text-center">
+            <Button onClick={requestPermission} variant="outline" className="space-x-2">
+              <Bell className="h-4 w-4" />
+              <span>Ativar Lembretes do Navegador</span>
+            </Button>
+            {permission === 'denied' && (
+              <p className="text-xs text-red-500 mt-1">Permissão negada. Verifique as configurações do seu navegador.</p>
+            )}
+          </div>
+        )}
       </header>
 
       <main className="space-y-10">
