@@ -3,6 +3,8 @@ import { DecorebaForm } from "@/components/DecorebaForm";
 import { DecorebaList } from "@/components/DecorebaList";
 import { useDecorebas } from "@/hooks/useDecorebas";
 import { Loader2 } from "lucide-react";
+import * as React from "react";
+import { showError } from "@/utils/toast";
 
 const Index = () => {
   const { 
@@ -13,6 +15,14 @@ const Index = () => {
     getDecorebasForReview, 
     getUpcomingDecorebas 
   } = useDecorebas();
+
+  // Lógica de Notificação Visual/Toast
+  React.useEffect(() => {
+    if (isLoaded && getDecorebasForReview.length > 0) {
+      showError(`Você tem ${getDecorebasForReview.length} decoreba(s) pendente(s) para revisão!`);
+    }
+  }, [isLoaded, getDecorebasForReview.length]);
+
 
   if (!isLoaded) {
     return (
