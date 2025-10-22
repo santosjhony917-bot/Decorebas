@@ -2,6 +2,7 @@ export interface Decoreba {
   id: string;
   text: string;
   imageUrl: string;
+  subject: string; // Novo campo para a matéria
   reviewInterval: {
     value: number;
     unit: 'hours' | 'days';

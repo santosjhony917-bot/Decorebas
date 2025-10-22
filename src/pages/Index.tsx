@@ -1,6 +1,7 @@
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { DecorebaForm } from "@/components/DecorebaForm";
 import { DecorebaList } from "@/components/DecorebaList";
+import { SubjectFilter } from "@/components/SubjectFilter";
 import { useDecorebas } from "@/hooks/useDecorebas";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,11 +19,14 @@ const Index = () => {
     markAsReviewed, 
     deleteDecoreba, 
     getDecorebasForReview, 
-    getUpcomingDecorebas 
+    getUpcomingDecorebas,
+    uniqueSubjects,
   } = useDecorebas();
   
   const { permission, isSubscribed, requestPermission, sendNotification, sendPushNotification } = useNotifications();
   const { user, signOut } = useAuth();
+
+  const [selectedSubject, setSelectedSubject] = React.useState<string | 'all'>('all');
 
   // Lógica de Notificação Visual/Toast
   React.useEffect(() => {
@@ -43,6 +47,17 @@ const Index = () => {
   const handleTestPush = () => {
     sendPushNotification("Teste de Push", "Esta é uma notificação enviada pelo servidor Supabase.");
   };
+
+  // Lógica de Filtragem
+  const filterDecorebas = (decorebas: typeof getDecorebasForReview) => {
+    if (selectedSubject === 'all') {
+      return decorebas;
+    }
+    return decorebas.filter(d => d.subject === selectedSubject);
+  };
+
+  const filteredReadyForReview = React.useMemo(() => filterDecorebas(getDecorebasForReview), [getDecorebasForReview, selectedSubject]);
+  const filteredUpcomingDecorebas = React.useMemo(() => filterDecorebas(getUpcomingDecorebas), [getUpcomingDecorebas, selectedSubject]);
 
 
   if (!isLoaded) {
@@ -103,9 +118,17 @@ const Index = () => {
 
         <DecorebaForm onAdd={addDecoreba} />
         
+        <div className="flex justify-end">
+            <SubjectFilter 
+                subjects={uniqueSubjects}
+                selectedSubject={selectedSubject}
+                onSelect={setSelectedSubject}
+            />
+        </div>
+
         <DecorebaList 
-          readyForReview={getDecorebasForReview}
-          upcoming={getUpcomingDecorebas}
+          readyForReview={filteredReadyForReview}
+          upcoming={filteredUpcomingDecorebas}
           onReview={markAsReviewed}
           onDelete={deleteDecoreba}
         />

@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -13,6 +12,7 @@ import { Decoreba } from '@/types/decoreba';
 const formSchema = z.object({
   text: z.string().min(5, { message: "O texto deve ter pelo menos 5 caracteres." }),
   imageUrl: z.string().url({ message: "Deve ser um link de imagem válido (URL)." }).optional().or(z.literal('')),
+  subject: z.string().min(1, { message: "A matéria é obrigatória." }), // Novo campo
   reviewValue: z.coerce.number().min(1, { message: "O valor deve ser no mínimo 1." }),
   reviewUnit: z.enum(['hours', 'days']),
 });
@@ -29,6 +29,7 @@ export const DecorebaForm: React.FC<DecorebaFormProps> = ({ onAdd }) => {
     defaultValues: {
       text: '',
       imageUrl: '',
+      subject: 'Geral', // Valor padrão
       reviewValue: 24,
       reviewUnit: 'hours',
     },
@@ -38,12 +39,17 @@ export const DecorebaForm: React.FC<DecorebaFormProps> = ({ onAdd }) => {
     onAdd({
       text: values.text,
       imageUrl: values.imageUrl || '',
+      subject: values.subject,
       reviewInterval: {
         value: values.reviewValue,
         unit: values.reviewUnit,
       },
     });
-    form.reset();
+    form.reset({
+        ...form.getValues(), // Mantém o subject e review interval
+        text: '',
+        imageUrl: '',
+    });
   };
 
   return (
@@ -51,6 +57,20 @@ export const DecorebaForm: React.FC<DecorebaFormProps> = ({ onAdd }) => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 p-4 border rounded-lg shadow-sm bg-card">
         <h2 className="text-xl font-semibold">Adicionar Nova Decoreba</h2>
         
+        <FormField
+          control={form.control}
+          name="subject"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Matéria / Tópico</FormLabel>
+              <FormControl>
+                <Input placeholder="Ex: Matemática, História, Inglês..." {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="text"
@@ -70,7 +90,7 @@ export const DecorebaForm: React.FC<DecorebaFormProps> = ({ onAdd }) => {
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Link da Imagem (Google Drive, etc.)</FormLabel>
+              <FormLabel>Link da Imagem (Opcional)</FormLabel>
               <FormControl>
                 <Input placeholder="https://link-da-sua-imagem.com/..." {...field} />
               </FormControl>

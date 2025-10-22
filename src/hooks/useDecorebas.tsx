@@ -28,7 +28,12 @@ export function useDecorebas() {
       const storedData = localStorage.getItem(STORAGE_KEY);
       if (storedData) {
         const parsedData: Decoreba[] = JSON.parse(storedData);
-        setDecorebas(parsedData);
+        // Garante que decorebas antigas sem 'subject' tenham um valor padrão
+        const sanitizedData = parsedData.map(d => ({
+            ...d,
+            subject: d.subject || 'Geral'
+        }));
+        setDecorebas(sanitizedData);
       }
     } catch (error) {
       console.error("Failed to load decorebas from localStorage", error);
@@ -97,6 +102,11 @@ export function useDecorebas() {
     return decorebas.filter(d => d.nextReview > now).sort((a, b) => a.nextReview - b.nextReview);
   }, [decorebas]);
 
+  const uniqueSubjects = React.useMemo(() => {
+    const subjects = decorebas.map(d => d.subject).filter(Boolean);
+    return Array.from(new Set(subjects)).sort((a, b) => a.localeCompare(b));
+  }, [decorebas]);
+
   return {
     decorebas,
     isLoaded,
@@ -105,5 +115,6 @@ export function useDecorebas() {
     deleteDecoreba,
     getDecorebasForReview,
     getUpcomingDecorebas,
+    uniqueSubjects,
   };
 }
