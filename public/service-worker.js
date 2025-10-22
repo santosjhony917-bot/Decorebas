@@ -51,3 +51,30 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+
+// NOVO: Listener para o evento 'push'
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : { title: 'Notificação', body: 'Você recebeu uma notificação.' };
+  
+  const options = {
+    body: data.body,
+    icon: data.icon || '/icons/icon-192x192.png',
+    badge: data.badge || '/favicon.ico',
+    data: data.data,
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, options)
+  );
+});
+
+// NOVO: Listener para o evento 'notificationclick'
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  
+  const urlToOpen = event.notification.data?.url || '/';
+
+  event.waitUntil(
+    clients.openWindow(urlToOpen)
+  );
+});
